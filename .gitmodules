@@ -1,0 +1,6 @@
+[submodule "peripheral-interfaces"]
+	path = peripheral-interfaces
+	url = https://github.com/SorayaMobaraki/peripheral-interfaces.git
+[submodule "on-chip-interconnects"]
+	path = on-chip-interconnects
+	url = https://github.com/SorayaMobaraki/on-chip-interconnects.git
