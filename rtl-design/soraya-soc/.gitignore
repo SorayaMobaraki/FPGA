@@ -1,0 +1,10 @@
+# Verilator generated simulation files
+build/
+
+# Waveform files
+*.vcd
+*.fst
+
+# macOS files
+.DS_Store
+
