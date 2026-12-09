@@ -15,12 +15,12 @@ BUILD_DIR := $(SOC_DIR)/build
 
 VERILATOR_FLAGS := --binary --timing --assert -Wall
 
-.PHONY: all test test-alu test-register-file clean
+.PHONY: all test test-alu test-register-file test-decoder clean
 
 # Run all tests
 all: test
 
-test: test-register-file test-alu
+test: test-register-file test-alu test-decoder
 
 # ============================================================
 # Register File Simulation
@@ -49,6 +49,21 @@ test-alu:
 		$(RTL_DIR)/alu.sv \
 		$(TB_DIR)/alu_tb.sv
 	$(BUILD_DIR)/alu/Valu_tb
+
+
+# ============================================================
+# Instruction Decoder Simulation
+# ============================================================
+
+test-decoder:
+	mkdir -p $(BUILD_DIR)/decoder
+	$(VERILATOR) $(VERILATOR_FLAGS) \
+		--top-module decoder_tb \
+		--Mdir $(BUILD_DIR)/decoder \
+		-MAKEFLAGS "CXX=$(CXX)" \
+		$(RTL_DIR)/decoder.sv \
+		$(TB_DIR)/decoder_tb.sv
+	$(BUILD_DIR)/decoder/Vdecoder_tb
 
 # ============================================================
 # Clean Generated Simulation Files
