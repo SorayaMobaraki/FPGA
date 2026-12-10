@@ -15,12 +15,12 @@ BUILD_DIR := $(SOC_DIR)/build
 
 VERILATOR_FLAGS := --binary --timing --assert -Wall
 
-.PHONY: all test test-alu test-register-file test-decoder clean
+.PHONY: all test test-alu test-register-file test-decoder test-immediate test-control test-pc clean
 
 # Run all tests
 all: test
 
-test: test-register-file test-alu test-decoder
+test: test-register-file test-alu test-decoder test-immediate test-control test-pc
 
 # ============================================================
 # Register File Simulation
@@ -64,6 +64,50 @@ test-decoder:
 		$(RTL_DIR)/decoder.sv \
 		$(TB_DIR)/decoder_tb.sv
 	$(BUILD_DIR)/decoder/Vdecoder_tb
+
+
+# ============================================================
+# Immediate Generator Simulation
+# ============================================================
+
+test-immediate:
+	mkdir -p $(BUILD_DIR)/immediate_generator
+	$(VERILATOR) $(VERILATOR_FLAGS) \
+		--top-module immediate_generator_tb \
+		--Mdir $(BUILD_DIR)/immediate_generator \
+		-MAKEFLAGS "CXX=$(CXX)" \
+		$(RTL_DIR)/immediate_generator.sv \
+		$(TB_DIR)/immediate_generator_tb.sv
+	$(BUILD_DIR)/immediate_generator/Vimmediate_generator_tb
+
+# ============================================================
+# Control Unit Simulation
+# ============================================================
+
+test-control:
+	mkdir -p $(BUILD_DIR)/control_unit
+	$(VERILATOR) $(VERILATOR_FLAGS) \
+		--top-module control_unit_tb \
+		--Mdir $(BUILD_DIR)/control_unit \
+		-MAKEFLAGS "CXX=$(CXX)" \
+		$(RTL_DIR)/control_unit.sv \
+		$(TB_DIR)/control_unit_tb.sv
+	$(BUILD_DIR)/control_unit/Vcontrol_unit_tb
+
+# ============================================================
+# Program Counter Simulation
+# ============================================================
+
+test-pc:
+	mkdir -p $(BUILD_DIR)/program_counter
+	$(VERILATOR) $(VERILATOR_FLAGS) \
+		--top-module program_counter_tb \
+		--Mdir $(BUILD_DIR)/program_counter \
+		-MAKEFLAGS "CXX=$(CXX)" \
+		$(RTL_DIR)/program_counter.sv \
+		$(TB_DIR)/program_counter_tb.sv
+	$(BUILD_DIR)/program_counter/Vprogram_counter_tb
+
 
 # ============================================================
 # Clean Generated Simulation Files
