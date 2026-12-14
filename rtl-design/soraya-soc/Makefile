@@ -15,12 +15,12 @@ BUILD_DIR := $(SOC_DIR)/build
 
 VERILATOR_FLAGS := --binary --timing --assert -Wall
 
-.PHONY: all test test-alu test-register-file test-decoder test-immediate test-control test-pc clean
+.PHONY: all test test-alu test-register-file test-decoder test-immediate test-control test-pc test-lsu clean
 
 # Run all tests
 all: test
 
-test: test-register-file test-alu test-decoder test-immediate test-control test-pc
+test: test-register-file test-alu test-decoder test-immediate test-control test-pc test-lsu
 
 # ============================================================
 # Register File Simulation
@@ -107,6 +107,20 @@ test-pc:
 		$(RTL_DIR)/program_counter.sv \
 		$(TB_DIR)/program_counter_tb.sv
 	$(BUILD_DIR)/program_counter/Vprogram_counter_tb
+
+#================================================
+# Compile and run the Load/Store Unit testbench.
+#================================================
+
+test-lsu:
+	mkdir -p $(BUILD_DIR)/load_store_unit
+	$(VERILATOR) $(VERILATOR_FLAGS) \
+		--top-module load_store_unit_tb \
+		--Mdir $(BUILD_DIR)/load_store_unit \
+		-MAKEFLAGS "CXX=$(CXX)" \
+		$(RTL_DIR)/load_store_unit.sv \
+		$(TB_DIR)/load_store_unit_tb.sv
+	./$(BUILD_DIR)/load_store_unit/Vload_store_unit_tb
 
 
 # ============================================================
